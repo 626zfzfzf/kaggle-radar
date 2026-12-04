@@ -1,0 +1,12 @@
+{
+  "host": "127.0.0.1",
+  "port": 8765,
+
+  "proxy": "",
+  "kaggle_credentials": "",
+
+  "scan_interval_minutes": 60,
+  "notify_desktop": true,
+  "push_channel": "off",
+  "push_target": ""
+}

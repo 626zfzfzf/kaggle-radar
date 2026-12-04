@@ -1,0 +1,8 @@
+{
+  "submissions": [
+    {"teamName": "team-alpha", "score": 0.81234, "rank": 10},
+    {"teamName": "team-beta", "score": 0.80100, "rank": 42},
+    {"teamName": "team-gamma", "score": 0.76000, "rank": 500}
+  ],
+  "userRank": 1200
+}

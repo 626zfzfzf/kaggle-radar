@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaggle Radar — 高分公开 notebook 追踪</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> Kaggle Radar</div>
+  <div class="spacer"></div>
+  <span id="paused-pill" class="pill paused hidden">自动扫描已暂停</span>
+  <span id="unread-pill" class="pill hidden">0 条新提醒</span>
+  <button id="btn-scan" class="btn">立即扫描</button>
+  <button id="btn-readall" class="btn ghost">全部已读</button>
+  <button id="btn-settings" class="btn ghost" title="设置">⚙</button>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <form id="add-form" class="add-form">
+      <input id="add-input" type="text" autocomplete="off"
+             placeholder="比赛 slug 或链接，例如 titanic">
+      <button type="submit" class="btn primary" id="add-btn">添加</button>
+    </form>
+    <div id="add-msg" class="msg hidden"></div>
+    <div id="comp-list" class="comp-list"></div>
+  </aside>
+
+  <section class="content">
+    <div id="empty" class="empty">
+      <h2>还没有添加比赛</h2>
+      <p>在左边填入你参加的比赛 slug（或直接粘贴比赛链接），比如 <code>titanic</code>。</p>
+      <p>本工具只用 Kaggle <strong>官方 API</strong>：读你的分数和排名、读公开排行榜，
+        一旦有队伍分数超过你就提醒你。不抓取网页、不模拟浏览器。</p>
+    </div>
+
+    <div id="kaggle-invalid-hint" class="hint warn hidden">
+      <strong>Kaggle token 已失效。</strong>
+      最近一次验证被 Kaggle 拒绝（401，通常是 token 过期）。去 Kaggle → Settings → API
+      重新生成一个，粘到 ⚙ → <strong>Kaggle 账号</strong>，再点"验证 token"。
+    </div>
+
+    <div id="kaggle-hint" class="hint hidden">
+      <strong>需要 Kaggle token。</strong>
+      本工具只使用 Kaggle <strong>官方 API</strong>（和官方命令行同一批接口），需要你的 token 才能读你的分数和排名。
+      去 Kaggle → Settings → API 生成一个，粘到 ⚙ → <strong>Kaggle 账号</strong>，点"验证 token"即可。
+    </div>
+
+    <div id="comp-view" hidden>
+      <div class="comp-head">
+        <div>
+          <h1 id="comp-title">—</h1>
+          <div class="comp-meta">
+            <span id="comp-metric" class="tag"></span>
+            <span id="comp-slug" class="muted"></span>
+          </div>
+        </div>
+        <div class="comp-actions">
+          <div class="score-box">
+            <label>我的分数</label>
+            <span id="my-score" class="score-value">未设置</span>
+            <span id="my-rank" class="muted"></span>
+            <button id="btn-refresh-score" class="btn tiny ghost" title="用你的 Kaggle 账号读取">读取我的分数</button>
+            <button id="btn-edit-score" class="btn tiny ghost">修改</button>
+          </div>
+          <button id="btn-scan-one" class="btn">刷新这个比赛</button>
+          <button id="btn-delete" class="btn tiny danger">移除</button>
+        </div>
+      </div>
+
+      <div class="scan-status" id="scan-status"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="alerts">提醒 <span id="tab-alert-count"></span></button>
+        <button class="tab" data-tab="rivals">超过你的队伍</button>
+      </div>
+
+      <div id="alerts-panel" class="panel"></div>
+      <div id="rivals-panel" class="panel" hidden></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="settings-dialog">
+  <form method="dialog" class="dialog-body">
+    <h2>设置</h2>
+
+    <label class="field">
+      <span>自动扫描间隔（分钟）</span>
+      <input id="set-interval" type="number" min="1" step="1">
+    </label>
+
+    <label class="field row">
+      <input id="set-scan-enabled" type="checkbox">
+      <span>自动定时扫描（关掉后完全不会向 Kaggle 发请求）</span>
+    </label>
+
+    <label class="field row">
+      <input id="set-notify" type="checkbox">
+      <span>发现更高分时弹出桌面通知</span>
+    </label>
+
+    <div class="field">
+      <span>桌面通知权限</span>
+      <div id="notify-perm" class="muted">检查中…</div>
+      <button type="button" id="btn-grant" class="btn small">开启桌面通知</button>
+    </div>
+
+    <hr class="sep">
+
+    <div class="field">
+      <span>Kaggle 账号（用于自动读你的分数）</span>
+      <input id="set-kaggle-token" type="password" autocomplete="off"
+             placeholder="粘贴 KGAT_ 开头的 token（旧版 key 也可以）">
+      <input id="set-kaggle-username" type="text" autocomplete="off"
+             placeholder="Kaggle 用户名（只有旧版 key 才需要）">
+      <div id="kaggle-auth-state" class="muted"></div>
+      <button type="button" id="btn-kaggle-verify" class="btn small">验证 token</button>
+      <pre id="kaggle-auth-out" class="diag"></pre>
+    </div>
+
+    <hr class="sep">
+
+    <div class="field">
+      <span>推送到微信</span>
+      <select id="set-push-channel"></select>
+      <input id="set-push-target" type="text" autocomplete="off"
+             placeholder="Server酱 SendKey / PushPlus token / 企业微信 Webhook 地址">
+      <div id="push-state" class="muted"></div>
+      <button type="button" id="btn-push-test" class="btn small">发送测试消息</button>
+      <pre id="push-out" class="diag"></pre>
+    </div>
+
+    <div class="field">
+      <span>连通性自检</span>
+      <button type="button" id="btn-diag" class="btn small">运行自检</button>
+      <pre id="diag-out" class="diag"></pre>
+    </div>
+
+    <menu class="dialog-actions">
+      <button value="cancel" class="btn ghost">关闭</button>
+      <button id="btn-save-settings" value="default" class="btn primary">保存</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[
+  {
+    "id": 3136,
+    "ref": "https://www.kaggle.com/competitions/titanic",
+    "title": "Titanic - Machine Learning from Disaster",
+    "deadline": "2030-01-01T00:00:00Z",
+    "evaluationMetric": "Categorization Accuracy",
+    "userHasEntered": true,
+    "userRank": 1200,
+    "teamCount": 17000
+  },
+  {
+    "id": 5407,
+    "ref": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques",
+    "title": "House Prices - Advanced Regression Techniques",
+    "deadline": "2030-01-01T00:00:00Z",
+    "evaluationMetric": "Root Mean Squared Logarithmic Error",
+    "userHasEntered": true,
+    "userRank": 800,
+    "teamCount": 5000
+  }
+]
