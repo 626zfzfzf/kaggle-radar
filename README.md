@@ -1,5 +1,8 @@
 # Kaggle Radar
 
+[![tests](https://github.com/626zfzfzf/kaggle-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/626zfzfzf/kaggle-radar/actions/workflows/tests.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > 盯着你参加的比赛，**一旦有队伍在排行榜上分数超过你，就提醒你**——并且可以推到微信。
 >
 > **只用 Kaggle 官方 API**，不抓页面、不模拟浏览器、不做任何绕过风控的事。
