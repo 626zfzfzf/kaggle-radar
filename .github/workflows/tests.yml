@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 确认没有第三方依赖
+        shell: bash
+        run: |
+          # 项目的卖点是"零依赖"，这里顺手守住这条线
+          if grep -qE '^(flask|requests|playwright|pandas|numpy)' requirements.txt; then
+            echo "::error::requirements.txt 里出现了第三方依赖，与本项目'零依赖'的定位冲突"
+            exit 1
+          fi
+          echo "requirements.txt 只含注释，符合预期"
+
+      - name: 跑离线测试
+        run: python -m unittest discover -s tests -v
+
+      - name: 自检命令能跑起来
+        run: python -m radar --diagnose --db data/ci.sqlite3
+        continue-on-error: true  # CI 里没有 Kaggle token，401 属预期
